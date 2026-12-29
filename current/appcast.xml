@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+<channel>
+<title>Pulso para macOS</title>
+<language>es</language>
+<sparkle:bundleIdentifier>local.pablobruno.monitor.preview</sparkle:bundleIdentifier>
+<item>
+<title>Pulso 0.5.0</title>
+<sparkle:version>6</sparkle:version>
+<sparkle:shortVersionString>0.5.0</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+<description sparkle:format="plain-text">Pulso 0.5.0 para Apple silicon · macOS 26 o posterior
+
+• Búsqueda diaria de actualizaciones y botón de búsqueda manual en Ajustes → General.
+• Descarga e instalación automáticas opcionales. La comprobación de firmas se aplica al canal y al instalador.
+• Modo compacto con acceso a los siete recursos y ajustes de apariencia clara y oscura.
+
+Para pasar de una versión anterior, cerrá la app, descomprimí el ZIP y copiá Pulso.app a Aplicaciones. Conservá una sola copia. La firma de la aplicación es local y Apple no la ha notarizado. No desactives las protecciones del sistema.
+</description>
+<enclosure url="https://github.com/pablitobruno/pulso-releases/releases/download/v0.5.0/Pulso-0.5.0-arm64.zip" length="3491765" type="application/octet-stream" sparkle:edSignature="IFXc4B46UdvC9Os3bgXW4h3x7nKovGrKxriyKYg7knkRjsJT5SRRd5IQanFDKjsifxS400J2Vgclcff7WsckDQ=="/>
+</item>
+</channel>
+</rss>
+<!-- sparkle-signatures:
+edSignature: s/6HFk//2/rLSp2XNtTXnqmmvl7AWa57mx6xV6urU4R1U3M55CDc2sof7M4sYgIotOKHPgOJaMc3lzb+ysiKCA==
+length: 1432
+-->
