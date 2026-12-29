@@ -1,0 +1,45 @@
+name: Publicar Pulso
+on:
+  push:
+    branches: [main]
+    paths: ['current/appcast.xml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: pulso-stable
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verificar el paquete firmado y publicar la versión
+        working-directory: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node <<'JS'
+          const fs = require('node:fs'), crypto = require('node:crypto')
+          const key = crypto.createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from('Fr6F9ZlWm6VDCgTUxpAPpWiWMees2zHeYJc6TxSAX94=','base64')]),format:'der',type:'spki'})
+          const feed = fs.readFileSync('appcast.xml')
+          const str = feed.toString()
+          const [,sig,len] = str.match(/<!-- sparkle-signatures:\nedSignature: (\S+)\nlength: (\d+)\n-->\n$/)
+          function check(data, signature) {
+            if (!crypto.verify(null, data, key, Buffer.from(signature,'base64'))) throw Error('Firma inválida')
+          }
+          const xml = feed.subarray(0, Number(len))
+          check(xml,sig)
+          const [,version] = xml.toString().match(/<sparkle:shortVersionString>(\d+\.\d+\.\d+)</)
+          const name = 'Pulso-'+version+'-arm64.zip'
+          const data = fs.readFileSync(name)
+          if (!xml.toString().includes('url="https://github.com/pablitobruno/pulso-releases/releases/download/v'+version+'/'+name+'" length="'+data.length+'"')) throw Error('URL o tamaño incorrectos')
+          check(data, xml.toString().match(/sparkle:edSignature="([^"]+)"/)[1])
+          if (crypto.createHash('sha256').update(data).digest('hex')+'  '+name !== fs.readFileSync('SHA256SUMS','utf8').trim()) throw Error('SHA256')
+          fs.appendFileSync(process.env.GITHUB_ENV, 'PULSO_VERSION='+version+'\n')
+          fs.writeFileSync('../version.txt',version)
+          JS
+          version="$(cat ../version.txt)"
+          gh release create "v$version" "Pulso-$version-arm64.zip" appcast.xml SHA256SUMS --target "$GITHUB_SHA" --title "Pulso $version" --notes-file notes.md
