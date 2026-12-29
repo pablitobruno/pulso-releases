@@ -1,4 +1,6 @@
 name: Publicar Pulso
+# Un lanzamiento por versión, con los archivos de Mac y de Windows. Antes tiene que existir el borrador vVERSIÓN
+# con los tres archivos de Windows. Si falta algo o una firma no es válida, no se publica nada.
 on:
   push:
     branches: [main]
@@ -10,36 +12,40 @@ concurrency: pulso-stable
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verificar el paquete firmado y publicar la versión
+      - name: Verificar los archivos de Mac
         working-directory: current
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          node <<'JS'
-          const fs = require('node:fs'), crypto = require('node:crypto')
-          const key = crypto.createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from('Fr6F9ZlWm6VDCgTUxpAPpWiWMees2zHeYJc6TxSAX94=','base64')]),format:'der',type:'spki'})
-          const feed = fs.readFileSync('appcast.xml')
-          const str = feed.toString()
-          const [,sig,len] = str.match(/<!-- sparkle-signatures:\nedSignature: (\S+)\nlength: (\d+)\n-->\n$/)
-          function check(data, signature) {
-            if (!crypto.verify(null, data, key, Buffer.from(signature,'base64'))) throw Error('Firma inválida')
-          }
-          const xml = feed.subarray(0, Number(len))
-          check(xml,sig)
-          const [,version] = xml.toString().match(/<sparkle:shortVersionString>(\d+\.\d+\.\d+)</)
-          const name = 'Pulso-'+version+'-arm64.zip'
-          const data = fs.readFileSync(name)
-          if (!xml.toString().includes('url="https://github.com/pablitobruno/pulso-releases/releases/download/v'+version+'/'+name+'" length="'+data.length+'"')) throw Error('URL o tamaño incorrectos')
-          check(data, xml.toString().match(/sparkle:edSignature="([^"]+)"/)[1])
-          if (crypto.createHash('sha256').update(data).digest('hex')+'  '+name !== fs.readFileSync('SHA256SUMS','utf8').trim()) throw Error('SHA256')
-          fs.appendFileSync(process.env.GITHUB_ENV, 'PULSO_VERSION='+version+'\n')
-          fs.writeFileSync('../version.txt',version)
-          JS
-          version="$(cat ../version.txt)"
-          gh release create "v$version" "Pulso-$version-arm64.zip" appcast.xml SHA256SUMS --target "$GITHUB_SHA" --title "Pulso $version" --notes-file notes.md
+          node ../verificar.js mac
+      - name: Traer los archivos de Windows del borrador y verificarlos
+        run: |
+          set -euo pipefail
+          mkdir windows
+          gh release download "v$PULSO_VERSION" --dir windows --pattern 'Pulso-*-Windows-*' --pattern pulso-windows.json
+          cd windows
+          node ../verificar.js windows
+      - name: Publicar la versión para los dos sistemas
+        run: |
+          set -euo pipefail
+          tag="v$PULSO_VERSION"
+          cp "current/Pulso-$PULSO_VERSION-Mac.zip" windows/
+          (cd windows && sha256sum Pulso-* > SHA256SUMS)
+          if [[ "$(gh release view "$tag" --json isDraft --jq .isDraft)" == true ]]; then
+            gh release upload "$tag" "windows/Pulso-$PULSO_VERSION-Mac.zip" current/appcast.xml windows/SHA256SUMS --clobber
+            gh release edit "$tag" --draft=false --latest --target "$GITHUB_SHA"
+          else
+            # Ya publicada: solo se completa el paso siguiente, y únicamente si es la misma.
+            mkdir previa
+            gh release download "$tag" --dir previa --pattern SHA256SUMS
+            cmp previa/SHA256SUMS windows/SHA256SUMS
+          fi
+      - name: Avisar a las copias de Windows que hay una versión nueva
+        run: gh release upload windows windows/pulso-windows.json --clobber
