@@ -1,5 +1,5 @@
-Pulso 0.5.1 para Apple silicon · macOS 26 o posterior
+Pulso 0.5.2 para Apple silicon · macOS 26 o posterior
 
-Ahora podés buscar actualizaciones directamente desde «Acerca de Pulso». La búsqueda diaria y la instalación automática opcional se configuran desde Ajustes → General → Actualizaciones.
+Se corrigió el inicio del actualizador. Pulso verifica la firma del canal, el identificador de la app y el ZIP antes de descomprimirlo. Podés buscar actualizaciones desde Ajustes o Acerca de Pulso.
 
-Si ya usás Pulso 0.5.0, elegí «Buscar actualizaciones…» desde Ajustes. Para instalar por primera vez, descomprimí el ZIP y copiá Pulso.app a Aplicaciones. La aplicación tiene firma local y Apple no la ha notarizado.
+Si tenés 0.5.0 o 0.5.1, cerrá Pulso y reemplazá la app manualmente una vez. El actualizador de esas versiones no inicia. La app conserva los ajustes. La firma es local y Apple no la ha notarizado.

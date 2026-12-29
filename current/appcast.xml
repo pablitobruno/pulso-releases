@@ -5,21 +5,21 @@
 <language>es</language>
 <sparkle:bundleIdentifier>local.pablobruno.monitor.preview</sparkle:bundleIdentifier>
 <item>
-<title>Pulso 0.5.1</title>
-<sparkle:version>7</sparkle:version>
-<sparkle:shortVersionString>0.5.1</sparkle:shortVersionString>
+<title>Pulso 0.5.2</title>
+<sparkle:version>8</sparkle:version>
+<sparkle:shortVersionString>0.5.2</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-<description sparkle:format="plain-text">Pulso 0.5.1 para Apple silicon · macOS 26 o posterior
+<description sparkle:format="plain-text">Pulso 0.5.2 para Apple silicon · macOS 26 o posterior
 
-Ahora podés buscar actualizaciones directamente desde «Acerca de Pulso». La búsqueda diaria y la instalación automática opcional se configuran desde Ajustes → General → Actualizaciones.
+Se corrigió el inicio del actualizador. Pulso verifica la firma del canal, el identificador de la app y el ZIP antes de descomprimirlo. Podés buscar actualizaciones desde Ajustes o Acerca de Pulso.
 
-Si ya usás Pulso 0.5.0, elegí «Buscar actualizaciones…» desde Ajustes. Para instalar por primera vez, descomprimí el ZIP y copiá Pulso.app a Aplicaciones. La aplicación tiene firma local y Apple no la ha notarizado.
+Si tenés 0.5.0 o 0.5.1, cerrá Pulso y reemplazá la app manualmente una vez. El actualizador de esas versiones no inicia. La app conserva los ajustes. La firma es local y Apple no la ha notarizado.
 </description>
-<enclosure url="https://github.com/pablitobruno/pulso-releases/releases/download/v0.5.1/Pulso-0.5.1-arm64.zip" length="3509144" type="application/octet-stream" sparkle:edSignature="P6fWEY2BPRO7QrJ9UglDIbHV5mrJzy2y3gPhPoff5awHypBCMtdtvcTWNn7hPH9L2oJT+1+Hjc02iXPrwV8RBQ=="/>
+<enclosure url="https://github.com/pablitobruno/pulso-releases/releases/download/v0.5.2/Pulso-0.5.2-arm64.zip" length="3509442" type="application/octet-stream" sparkle:edSignature="jY3pavuUNqX7HR/3L7DXC7f5Owe4NlU2VbPtLRJIS9aOfSYj4NFTYSxV4jGSGH+xx1MlzNElmBQ0P5QumgOuDQ=="/>
 </item>
 </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: mZXO4nWMPzfqXltnvt9HjLz4pgs1ubJhk8IfXKkt8LRccp/lIbSHu2eBTtLC6RztEltfKsuHzFHw2wR9zzh7Bg==
-length: 1312
+edSignature: twKp+yQPjlFXHOo9kwupBy7MbQjPSJxEy9kw6zB8l7l5zvOU4yhapZ9mmn4lw/8BkxsC0msoQc5Zl7OZ+1jyAQ==
+length: 1291
 -->
